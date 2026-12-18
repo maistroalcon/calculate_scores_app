@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Score Mean Calc</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0px 16px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        input,
+        button {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        input {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        button {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Score Mean Calculator</h1>
+    <p>Enter your scores as plain numbers (for e.g: <code>2</code> out of <code>7</code>) and calculate your average.</p>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form class="card" method="POST">
+        <div id="rows-container">
+            <div class="row">
+                <input type="text" name="subject" placeholder="Math" required />
+                <input type="number" step="any" name="earned" placeholder="Earned" required />
+                <input type="number" step="any" name="total" placeholder="Total" required />
+                <button type="button" class="secondary" onclick="removeRow(this)">Remove</button>
+            </div>
+        </div>
+
+        <div style="display:flex; gap: 10px; margin-top: 12px;">
+            <button type="button" class="secondary" onclick="addRow()">Add Subject</button>
+            <button type="submit">Calculate Mean (average)</button>
+        </div>
+    </form>
+
+    {% if result %}
+    <div class="card">
+        <h2>Results ({{ result.count }} {{ "subject" if result.count == 1 else "subjects" }})</h2>
+        <p><strong>Mean score:</strong> {{ "%.4f"|format(result.mean_ratio) }} ({{ "%.2f"|format(result.mean_percent) }}%)</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in result.rows %}
+                <tr>
+                    <td>{{ r.subject }}</td>
+                    <td>{{ r.earned }} / {{ r.total }}</td>
+                    <td>{{ "%.2f"|format(r.percent) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <script>
+        function addRow() {
+            const container = document.getElementById("rows-container");
+            const div = document.createElement("div");
+            div.className = "row";
+            div.innerHTML = `
+                <input type="text" name="subject" placeholder="Science" required />
+                <input type="number" step="any" name="earned" placeholder="Earned" required />
+                <input type="number" step="any" name="total" placeholder="Total" required />
+                <button type="button" class="secondary" onclick="removeRow(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeRow(btn) {
+            const container = document.getElementById("rows-container");
+            if (container.children.length > 1) {
+                btn.parentElement.remove();
+            }
+        }
+    </script>
+</body>
+
+</html>
