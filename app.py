@@ -1,43 +1,36 @@
-print("welcome to the app that calculates mean (average) of your scores so u dont have to!")
-print("we will first ask you to input the score you got and then the subject for it")
+from flask import Flask, render_template, request
+from calculator import calculate_scores_mean
 
-scores = []
-entries = []
+app = Flask(__name__)
 
-while True:
-    add_subjects = input("\n do you want to add a new subject? > (YES/NO)").strip().upper()
+@app.route("/", methods=["GET", "POST"])
+def index():
+    result = None
+    error = None
 
-    if add_subjects == "YES":
-        subject = input("input the subject name > ").strip()
+    if request.method =="POST":
+        subjects = request.form.getlist("subject")
+        earned_list = request.form.getlist("earned")
 
-        try:
-            earned = float(input("input the score (plain numbers (decimals included > ))"))
-            total = float(input("input how many marks the test was for (plain number) > "))
-        except ValueError:
-            print("invalid number. subject was not added")
-            continue
+    entries = []
+    try:
+        for sub, earn, tot in zip(subject, earned_list, total_list):
+            if strip() == "" and earn.strip() =="" and tot.strip() =="":
+                continue
 
-        if total <= 0:
-            print("total marks must be greater than 0")
-            continue
+                entries.append({
+                    "subject" :sub,
+                    "earned" :earn,
+                    "total" : tot,
+                })
 
-        ratio = earned / total
-        scores.append(ratio)
-        entries.append((subject, earned, total))
-        print(f"added {subject}: {earned} / {total} ({ratio * 100:.2f}%)")
+            result = calculate_scores_mean(entries)
+            if result is None:
+                error = "please enter a subject score"
+    except (ValueError, KeyError) as exc:
+        error = str(exc) or "marks must be greater than 0"
 
-    elif add_subjects == "NO":
-        break
+    return render_template("index.html", result = result, error=error)
 
-    else:
-        print("type YES or NO")
-
-print("\n ---summary---")
-if len(scores) == 0:
-    print("no subjects entered")
-else:
-    for subjects, earned, total in entries:
-        print(f"{subjects}: {earned}/{total} ({(earned / total) * 100:.2f}%)")
-
-    mean_ratio = sum(scores) / len(scores)
-    print(f"\n mean score: {mean_ratio:.4f} ({mean_ratio * 100:.2f}%)")
+if __name__ == "__main__":
+    app.run(debug=True)
