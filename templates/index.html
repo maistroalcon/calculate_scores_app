@@ -20,6 +20,7 @@
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 20px;
+            margin-right: -58px;
         }
 
         .row {
@@ -74,23 +75,37 @@
             padding: 8px;
             border-bottom: 1px solid #334155;
         }
+
+        .meta-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+
+        }
     </style>
 </head>
 
 <body>
     <h1>Score Mean Calculator</h1>
-    <p>Enter your scores as plain numbers (for e.g: <code>2</code> out of <code>7</code>) and calculate your average.</p>
+    <p>Enter your scores as plain numbers (for e.g: <code>2</code> out of <code>7</code>) and calculate your average.
+    </p>
 
     {% if error %}
     <div class="error">{{ error }}</div>
     {% endif %}
 
     <form class="card" method="POST">
+        <div class="meta-field">
+            <label for="assessment_name">Assessment name (e.g: IGCSE scores)</label>
+            <input id="assessment_name" type="text" name="assessment_name"
+                placeholder="e.g: Finals scores, 1st Assessment scores" value="{{ assessment_name or '' }}" />
+        </div>
         <div id="rows-container">
             <div class="row">
-                <input type="text" name="subject" placeholder="Math" required />
-                <input type="number" step="any" name="earned" placeholder="Earned" required />
-                <input type="number" step="any" name="total" placeholder="Total" required />
+                <input type="text" name="subject" placeholder="subject (e.g: Math)" required />
+                <input type="number" step="any" name="earned" placeholder="Earned (e.g: 64)" required />
+                <input type="number" step="any" name="total" placeholder="Total marks the exam was for" required />
                 <button type="button" class="secondary" onclick="removeRow(this)">Remove</button>
             </div>
         </div>
@@ -98,13 +113,18 @@
         <div style="display:flex; gap: 10px; margin-top: 12px;">
             <button type="button" class="secondary" onclick="addRow()">Add Subject</button>
             <button type="submit">Calculate Mean (average)</button>
+            <button type="button" class="secondary" onclick="clearForm()">Clear</button>
         </div>
     </form>
 
     {% if result %}
     <div class="card">
-        <h2>Results ({{ result.count }} {{ "subject" if result.count == 1 else "subjects" }})</h2>
-        <p><strong>Mean score:</strong> {{ "%.4f"|format(result.mean_ratio) }} ({{ "%.2f"|format(result.mean_percent) }}%)</p>
+        <h2>
+            {{ assessment_name if assessment_name else "Results"}}
+            ({{ result.count }} {{"subject" if result.count == 1 else "subjects" }})
+        </h2>
+        <p><strong>Mean score:</strong> {{ "%.4f"|format(result.mean_ratio) }} ({{ "%.2f"|format(result.mean_percent)
+            }}%)</p>
 
         <table>
             <thead>
@@ -133,9 +153,9 @@
             const div = document.createElement("div");
             div.className = "row";
             div.innerHTML = `
-                <input type="text" name="subject" placeholder="Science" required />
-                <input type="number" step="any" name="earned" placeholder="Earned" required />
-                <input type="number" step="any" name="total" placeholder="Total" required />
+                <input type="text" name="subject" placeholder="Subject (e.g: Science)" required />
+                <input type="number" step="any" name="earned" placeholder="Earned (e.g:64)" required />
+                <input type="number" step="any" name="total" placeholder="Total marks the exam was for (e.g: 100)" required />
                 <button type="button" class="secondary" onclick="removeRow(this)">Remove</button>
             `;
             container.appendChild(div);
@@ -145,6 +165,21 @@
             const container = document.getElementById("rows-container");
             if (container.children.length > 1) {
                 btn.parentElement.remove();
+            }
+        }
+        function clearForm(){
+            const form = document.querySelector("form.card")
+            form.reset()
+
+            const container = document.getElementById("rows-container")
+            while (container.children.length > 1) {
+                container.lastElementChild.remove();
+            }
+
+            document.getElementById("assessment_name").value = "";
+            const resultCard = document.querySelector("body > .card:last-of-type");
+            if (resultCard && resultCard !== form) {
+                resultCard.remove()
             }
         }
     </script>
