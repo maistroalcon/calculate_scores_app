@@ -20,7 +20,8 @@
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 20px;
-            margin-right: -58px;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .row {
@@ -81,7 +82,6 @@
             flex-direction: column;
             gap: 6px;
             margin-bottom: 16px;
-
         }
     </style>
 </head>
@@ -90,6 +90,7 @@
     <h1>Score Mean Calculator</h1>
     <p>Enter your scores as plain numbers (for e.g: <code>2</code> out of <code>7</code>) and calculate your average.
     </p>
+    <p><a href="/history" style="color: #38bdf8;">View History</a></p>
 
     {% if error %}
     <div class="error">{{ error }}</div>
@@ -167,11 +168,12 @@
                 btn.parentElement.remove();
             }
         }
-        function clearForm(){
-            const form = document.querySelector("form.card")
-            form.reset()
 
-            const container = document.getElementById("rows-container")
+        function clearForm() {
+            const form = document.querySelector("form.card");
+            form.reset();
+
+            const container = document.getElementById("rows-container");
             while (container.children.length > 1) {
                 container.lastElementChild.remove();
             }
@@ -179,7 +181,7 @@
             document.getElementById("assessment_name").value = "";
             const resultCard = document.querySelector("body > .card:last-of-type");
             if (resultCard && resultCard !== form) {
-                resultCard.remove()
+                resultCard.remove();
             }
         }
     </script>

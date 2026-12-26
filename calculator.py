@@ -1,8 +1,8 @@
 def calculate_scores_mean(entries):
-    """
-    entries :list of dictionaries, e.g:[{"subject":"Math", "earned": 2, "total" : 7}]
-    Returns a dictionary with formatted subject rows and overall mean values or None if empty
-    """
+    """entries :list of dictionaries, e.g:[{"subject":"Math", "earned": 2, "total" : 7}]
+    Returns a dictionary with formatted subject rows and overall mean values or None if empty"""
+
+
     if not entries:
         return None
     rows = []
@@ -12,6 +12,7 @@ def calculate_scores_mean(entries):
         subject = str(item.get("subject", "untitled")).strip() or "untitled"
         earned = float(item["earned"])
         total = float(item["total"])
+
 
         if total <= 0:
             raise ValueError(f"total marks must be greater than 0 for {subject}")
@@ -27,6 +28,7 @@ def calculate_scores_mean(entries):
             "percent" : percent,
         })
 
+
     mean_ratio = sum(ratios) / len(ratios)
     mean_percent = mean_ratio * 100
 
@@ -36,6 +38,7 @@ def calculate_scores_mean(entries):
         "mean_ratio" : mean_ratio,
         "mean_percent" : mean_percent,
     }
+
 
 if __name__ == "__main__":
     sample = [

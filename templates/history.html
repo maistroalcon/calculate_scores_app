@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History of Scores</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0px 16px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .card{
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .topbar{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        a{
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        button{
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #334155;
+            color: #f8fafc;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .meta {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: -6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>saved assessments</h1>
+    <div class="topbar">
+        <a href="/">← back to calculator</a>
+        {% if records %}
+        <form method="POST" action="/history/clear">
+            <button type="submit">clear history</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if records %}
+        {% for item in records %}
+        <div class="card">
+            <h2>
+                {{ item.assessment_name }}
+                ({{ item.count }} {{ "subject" if item.count == 1 else "subjects" }})
+            </h2>
+            <p class="meta">{{ item.timestamp }}</p>
+            <p><strong>mean score:</strong> {{ "%.4f"|format(item.mean_ratio) }} ({{ "%.2f"|format(item.mean_percent) }}%)</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in item.rows %}
+                    <tr>
+                        <td>{{ r.subject }}</td>
+                        <td>{{ r.earned }} / {{ r.total }}</td>
+                        <td>{{ "%.2f"|format(r.percent) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <p>no saved calculations yet. submit one on the calculator page and it will show up here!!</p>
+        </div>
+    {% endif %}
+</body>
+
+</html>/
